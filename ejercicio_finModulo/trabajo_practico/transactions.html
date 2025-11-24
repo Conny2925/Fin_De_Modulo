@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alke Wallet - Historial de Transacciones</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-sRIl4kxILFvY47J16cr9ZwB07vP4J8+LH7qKQnuqkuIAvNWLzeN8tE5YBujZqJLB" crossorigin="anonymous">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="assets/css/estilo.css">
+    
+    
+</head>
+<body>
+    <div id="menu">
+    </div>
+    
+    <div class="container mt-5 mb-5">
+        <h1 class="welcome-title text-center mb-5">
+            <i class="bi bi-clock-history me-2"></i> Historial de Transacciones
+        </h1>
+        
+        <div class="transaction-card">
+            
+            <div class="card-header-custom text-center">
+                <h2 class="h4 mb-0 text-dark">Últimos Movimientos</h2>
+            </div>
+
+            <div class="p-4"> 
+                <div class="table-responsive-sm">
+                    <table class="table table-striped table-hover align-middle table-custom">
+                        <thead class="table-dark">
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">Fecha</th>
+                                <th scope="col">Tipo</th>
+                                <th scope="col">Descripción</th>
+                                <th scope="col" class="text-end">Monto</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionList">
+                        </tbody>
+                    </table>
+                </div>
+    
+                <div id="noTransactions" class="alert alert-warning text-center d-none mt-4">
+                    <i class="bi bi-info-circle-fill me-2"></i> Aún no hay transacciones registradas. ¡Realiza un depósito!
+                </div>
+            </div>
+            
+        </div>
+        
+    </div>
+
+    <div id="footer">
+    </div>
+    
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-FKyoEForCGlyvwx9Hj09JcYn3nv7wiPVlz7YYwJrWVcXK/BmnVDxM+D2scQbITxI" crossorigin="anonymous"></script>
+
+    <script src="assets/js/app.js"></script> 
+    <script src="assets/js/saldo.js"></script>
+    <script src="assets/js/transacciones.js"></script>  
+    
+    <script>
+        // Función para cargar las transacciones desde localStorage
+        function loadTransactions() {
+            // Se usa la función global getTransactions del script transacciones.js
+            const transactions = getTransactions();
+            
+            const listContainer = document.getElementById('transactionList');
+            const noTransactions = document.getElementById('noTransactions');
+
+            if (transactions.length === 0) {
+                noTransactions.classList.remove('d-none');
+                listContainer.innerHTML = ''; 
+                return;
+            } else {
+                noTransactions.classList.add('d-none');
+            }
+
+            let html = '';
+            transactions.forEach(tx => {
+                // Determina la clase CSS para el color del monto
+                const amountClass = tx.isCredit ? 'amount-positive' : 'amount-negative';
+                // El monto se muestra en positivo para créditos, negativo para débitos
+                const displayAmount = tx.amount;
+                // Formato de moneda chilena sin decimales (CLP)
+                const formattedAmount = new Intl.NumberFormat('es-CL', { style: 'currency', currency: 'CLP', minimumFractionDigits: 0 }).format(displayAmount);
+                
+                let typeIcon = '';
+                let typeColor = '';
+
+                // Asigna icono y color según el tipo de transacción
+                switch (tx.type) {
+                    case 'Depósito':
+                        typeIcon = 'bi-plus-circle-fill';
+                        typeColor = 'text-success';
+                        break;
+                    case 'Transferencia':
+                        typeIcon = 'bi-arrow-up-right-square-fill';
+                        typeColor = 'text-primary';
+                        break;
+                    case 'Retiro':
+                        typeIcon = 'bi-dash-circle-fill';
+                        typeColor = 'text-danger';
+                        break;
+                    default:
+                        typeIcon = 'bi-question-circle-fill';
+                        typeColor = 'text-secondary';
+                }
+
+                html += `
+                    <tr>
+                        <th scope="row">${tx.id}</th>
+                        <td>${tx.date}</td>
+                        <td class="${typeColor} fw-bold">
+                            <i class="bi ${typeIcon} me-2"></i> ${tx.type}
+                        </td>
+                        <td>${tx.description}</td>
+                        <td class="text-end ${amountClass}">${formattedAmount}</td>
+                    </tr>
+                `;
+            });
+            listContainer.innerHTML = html;
+        }
+
+        $(document).ready(function(){
+            
+            // 1. Cargar la lista de transacciones desde localStorage
+            loadTransactions();
+            
+            // 2. Lógica para cargar el menú y el footer usando jQuery.load()
+            $("#menu").load("./menu.html", function(response, status, xhr) {
+                if (status === "error") {
+                    console.error("Error al cargar menu.html. Asegúrate de que el archivo exista en la misma ruta:", xhr.status, xhr.statusText);
+                } else {
+                    $("#menu").css("display", "block"); // Asegura que el menú sea visible
+                }
+            });
+
+            $("#footer").load("./footer.html", function(response, status, xhr) {
+                if (status === "error") {
+                    console.error("Error al cargar footer.html. Asegúrate de que el archivo exista en la misma ruta:", xhr.status, xhr.statusText);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
